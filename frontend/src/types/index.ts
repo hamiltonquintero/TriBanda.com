@@ -58,6 +58,11 @@ export interface Fase {
   grupos?: Grupo[];
 }
 
+export interface Patrocinador {
+  nombre: string;
+  logo_url?: string;
+}
+
 export interface Torneo {
   id: string;
   nombre: string;
@@ -73,6 +78,9 @@ export interface Torneo {
   limite_entradas?: number | null;
   modo_libre?: boolean;
   total_sets_default?: number;
+  club_organizador?: string | null;
+  logo_club_url?: string | null;
+  patrocinadores?: Patrocinador[] | null;
   fases?: Fase[];
 }
 

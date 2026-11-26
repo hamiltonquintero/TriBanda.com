@@ -16,6 +16,15 @@ export async function sincronizarEsquemaBD() {
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Torneo' AND column_name = 'meta_base') THEN
           ALTER TABLE "Torneo" ADD COLUMN "meta_base" INTEGER NOT NULL DEFAULT 30;
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Torneo' AND column_name = 'club_organizador') THEN
+          ALTER TABLE "Torneo" ADD COLUMN IF NOT EXISTS "club_organizador" TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Torneo' AND column_name = 'logo_club_url') THEN
+          ALTER TABLE "Torneo" ADD COLUMN IF NOT EXISTS "logo_club_url" TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Torneo' AND column_name = 'patrocinadores') THEN
+          ALTER TABLE "Torneo" ADD COLUMN IF NOT EXISTS "patrocinadores" JSONB;
+        END IF;
 
         -- Columnas en Fase
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Fase' AND column_name = 'clasificados_por_grupo') THEN

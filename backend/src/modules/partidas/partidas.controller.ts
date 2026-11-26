@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../../middlewares/authGuard';
 import * as svc from './partidas.service';
-import { crearPartidaSchema, registrarEntradaSchema, marcadorSchema, cambioTurnoSchema, iniciarPartidaSchema } from './partidas.schema';
+import { crearPartidaSchema, registrarEntradaSchema, marcadorSchema, cambioTurnoSchema, iniciarPartidaSchema, ajustarMarcadorAdminSchema } from './partidas.schema';
 
 export async function listarPartidas(req: Request, res: Response, next: NextFunction) {
   try {
@@ -69,6 +69,24 @@ export async function finalizarSet(req: Request, res: Response, next: NextFuncti
   try {
     const set_numero = parseInt(req.params.set_numero);
     res.json(await svc.finalizarSet(req.params.id, set_numero));
+  } catch (err) { next(err); }
+}
+
+export async function verificarAdmin(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { password } = req.body as { password?: string };
+    if (!password) return res.status(400).json({ error: 'Debe ingresar la clave de administrador' });
+    const ok = await svc.verificarClaveAdmin(password);
+    if (!ok) return res.status(403).json({ error: 'Clave de administrador incorrecta' });
+    res.json({ valido: true });
+  } catch (err) { next(err); }
+}
+
+export async function ajustarMarcadorAdmin(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const set_numero = parseInt(req.params.set_numero);
+    const data = ajustarMarcadorAdminSchema.parse(req.body);
+    res.json(await svc.ajustarMarcadorAdmin(req.params.id, set_numero, data, req.user?.id));
   } catch (err) { next(err); }
 }
 

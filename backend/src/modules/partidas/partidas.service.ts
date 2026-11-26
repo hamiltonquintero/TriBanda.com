@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import prisma from '../../config/prisma';
 import { recalcularPromedioHistorico } from '../jugadores/jugadores.service';
 import { avanzarGanador } from '../bracket/bracket.service';
@@ -708,6 +709,127 @@ export async function finalizarSet(partida_id: string, set_numero: number) {
 
   await calcularGanadorSet(set.id);
   await calcularGanadorPartida(partida_id);
+  return obtenerMarcador(partida_id);
+}
+
+// ─── VERIFICAR CLAVE DE ADMINISTRADOR Y AJUSTE MANUAL DE MARCADOR ───────────
+
+export async function verificarClaveAdmin(password: string): Promise<boolean> {
+  const admins = await prisma.usuario.findMany({
+    where: { rol: 'admin', activo: true },
+    select: { id: true, password_hash: true },
+  });
+  for (const admin of admins) {
+    const ok = await bcrypt.compare(password, admin.password_hash);
+    if (ok) return true;
+  }
+  return false;
+}
+
+export async function ajustarMarcadorAdmin(
+  partida_id: string,
+  set_numero: number,
+  data: {
+    admin_password: string;
+    carambolas_a: number;
+    carambolas_b: number;
+    entradas_a: number;
+    entradas_b: number;
+    finalizar: boolean;
+    ganador_id?: string | null;
+    motivo?: string;
+  },
+  usuario_id?: string
+) {
+  const esAdminValido = await verificarClaveAdmin(data.admin_password);
+  if (!esAdminValido) {
+    const err: any = new Error('Clave de administrador incorrecta');
+    err.status = 403;
+    throw err;
+  }
+
+  const partida = await prisma.partida.findUnique({
+    where: { id: partida_id },
+    include: { sets: { include: { entradas: true } } },
+  });
+  if (!partida) throw new Error('Partida no encontrada');
+
+  const set = partida.sets.find((s) => s.numero === set_numero);
+  if (!set) throw new Error(`Set ${set_numero} no encontrado`);
+
+  // Construir las entradas exactas para reflejar carambolas y entradas ajustadas
+  const nuevasEntradas: Array<{
+    set_id: string;
+    jugador_id: string;
+    numero_entrada: number;
+    carambolas: number;
+  }> = [];
+
+  const totalEntA = data.entradas_a > 0 ? data.entradas_a : (data.carambolas_a > 0 ? 1 : 0);
+  for (let i = 1; i <= totalEntA; i++) {
+    nuevasEntradas.push({
+      set_id: set.id,
+      jugador_id: partida.jugador_a_id,
+      numero_entrada: i,
+      carambolas: i === 1 ? data.carambolas_a : 0,
+    });
+  }
+
+  const totalEntB = data.entradas_b > 0 ? data.entradas_b : (data.carambolas_b > 0 ? 1 : 0);
+  for (let i = 1; i <= totalEntB; i++) {
+    nuevasEntradas.push({
+      set_id: set.id,
+      jugador_id: partida.jugador_b_id,
+      numero_entrada: i,
+      carambolas: i === 1 ? data.carambolas_b : 0,
+    });
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.entradaSet.deleteMany({ where: { set_id: set.id } });
+    if (nuevasEntradas.length > 0) {
+      await tx.entradaSet.createMany({ data: nuevasEntradas });
+    }
+    await tx.set.update({
+      where: { id: set.id },
+      data: { ganador_id: null, desempate_oro: false },
+    });
+  });
+
+  if (data.finalizar) {
+    if (data.ganador_id && (data.ganador_id === partida.jugador_a_id || data.ganador_id === partida.jugador_b_id)) {
+      await prisma.set.update({
+        where: { id: set.id },
+        data: { ganador_id: data.ganador_id },
+      });
+    } else {
+      await calcularGanadorSet(set.id);
+    }
+    await calcularGanadorPartida(partida_id);
+  }
+
+  const logPrevio = Array.isArray(partida.audit_log) ? (partida.audit_log as any[]) : [];
+  await prisma.partida.update({
+    where: { id: partida_id },
+    data: {
+      audit_log: [
+        ...logPrevio,
+        {
+          evento: 'ajuste_marcador_admin',
+          set_numero,
+          carambolas_a: data.carambolas_a,
+          entradas_a: totalEntA,
+          carambolas_b: data.carambolas_b,
+          entradas_b: totalEntB,
+          finalizar: data.finalizar,
+          motivo: data.motivo || 'Ajuste manual por administrador',
+          usuario_id: usuario_id || null,
+          fecha: new Date().toISOString(),
+        },
+      ],
+    },
+  });
+
   return obtenerMarcador(partida_id);
 }
 

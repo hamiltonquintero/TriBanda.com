@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BracketCruce, BracketData, BracketRonda, BracketSlotItem } from '../../types';
+import { BracketCruce, BracketData, BracketRonda, BracketSlotItem, Torneo } from '../../types';
+import { BracketFooterPatrocinadores, BracketHeaderMembrete } from './BracketMembrete';
 
 interface BilateralBracketViewProps {
   bracket: BracketData;
+  torneo?: Torneo | null;
   torneoNombre?: string;
   isPublic?: boolean;
+  exportRef?: React.RefObject<HTMLDivElement>;
 }
 
 // ─── COMPONENTE DE SLOT INDIVIDUAL ───────────────────────────────────────────
@@ -210,7 +213,7 @@ function MatchCard({
 
       {/* Acciones de admin/juez o visor */}
       {partida && !isPublic && (
-        <div className="mt-1.5 pt-1 flex justify-between items-center border-t border-gray-100 px-1 text-[10px]">
+        <div className="no-print no-export mt-1.5 pt-1 flex justify-between items-center border-t border-gray-100 px-1 text-[10px]">
           <Link
             to={`/partidas/${partida.id}/marcador`}
             className="text-primary-700 hover:text-primary-900 font-bold flex items-center gap-0.5"
@@ -238,11 +241,13 @@ function RoundColumn({
   cruces,
   wing,
   title,
+  isPublic = false,
 }: {
   ronda?: BracketRonda;
   cruces: BracketCruce[];
   wing: 'left' | 'right';
   title: string;
+  isPublic?: boolean;
 }) {
   const isLeft = wing === 'left';
   const badgeBg = isLeft ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-700 border-blue-200';
@@ -265,7 +270,7 @@ function RoundColumn({
       <div className="flex-1 flex flex-col justify-around gap-3 py-1">
         {cruces.map((cruce, idx) => (
           <div key={idx} className="relative flex items-center justify-center">
-            <MatchCard cruce={cruce} wing={wing} />
+            <MatchCard cruce={cruce} wing={wing} isPublic={isPublic} />
           </div>
         ))}
       </div>
@@ -277,8 +282,10 @@ function RoundColumn({
 
 export default function BilateralBracketView({
   bracket,
+  torneo,
   torneoNombre,
   isPublic = false,
+  exportRef,
 }: BilateralBracketViewProps) {
   const [zoomLevel, setZoomLevel] = useState<number>(100);
 
@@ -300,7 +307,7 @@ export default function BilateralBracketView({
   return (
     <div className="space-y-4">
       {/* Controles de Zoom y Ajuste */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
         <div className="flex items-center gap-2 text-gray-500">
           <span className="material-icons text-sm text-amber-500">tv</span>
           <span className="font-medium">Formato Bilateral Oficial (Playoffs TV)</span>
@@ -331,36 +338,22 @@ export default function BilateralBracketView({
       </div>
 
       {/* Contenedor con Scroll y Zoom */}
-      <div className="overflow-x-auto pb-8 pt-2 rounded-2xl bg-gradient-to-b from-gray-50 via-white to-gray-50 border border-gray-200 shadow-inner">
+      <div className="bracket-scroll-container overflow-x-auto pb-8 pt-2 rounded-2xl bg-gradient-to-b from-gray-50 via-white to-gray-50 border border-gray-200 shadow-inner">
         <div
-          className="min-w-max mx-auto p-4 transition-transform duration-200 origin-top"
-          style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
+          ref={exportRef}
+          className="bracket-export-surface min-w-max mx-auto p-6 bg-white transition-transform duration-200 origin-top"
+          style={{
+            transform: zoomLevel !== 100 ? `scale(${zoomLevel / 100})` : undefined,
+            transformOrigin: 'top center',
+          }}
         >
-          {/* BANNER SUPERIOR OFICIAL: PLAYOFFS [32 TEAMS] */}
-          <div className="flex flex-col items-center mb-8">
-            {torneoNombre && (
-              <p className="text-xs uppercase font-extrabold tracking-widest text-gray-500 mb-2">
-                {torneoNombre}
-              </p>
-            )}
-            <div className="relative inline-flex items-center shadow-2xl rounded-xl overflow-hidden border-2 border-amber-500/80">
-              {/* Barra dorada superior decorativa */}
-              <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500" />
-
-              <div className="bg-gradient-to-r from-gray-950 via-black to-gray-950 text-amber-400 font-heading font-black tracking-widest text-2xl sm:text-3xl px-8 py-3 uppercase flex items-center gap-3">
-                <span className="text-amber-300 text-xl">★</span>
-                <span>PLAYOFFS</span>
-                <span className="text-amber-300 text-xl">★</span>
-              </div>
-
-              <div className="bg-gradient-to-b from-amber-400 to-amber-600 text-black font-extrabold px-5 py-3 flex flex-col items-center justify-center border-l-2 border-amber-300">
-                <span className="text-xl sm:text-2xl font-black leading-none">{bracketSize}</span>
-                <span className="text-[9px] uppercase tracking-widest font-black leading-none mt-0.5">
-                  JUGADORES
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* MEMBRETE SUPERIOR OFICIAL */}
+          <BracketHeaderMembrete
+            torneo={torneo}
+            fallbackNombre={torneoNombre}
+            bracketSize={bracketSize}
+            showPlayoffsBadge={true}
+          />
 
           {/* ESTRUCTURA BILATERAL: ALA IZQUIERDA (ROJO) + CENTRO (FINAL & TROFEO) + ALA DERECHA (AZUL) */}
           <div className="flex items-stretch justify-center gap-4 lg:gap-6">
@@ -378,6 +371,7 @@ export default function BilateralBracketView({
                     cruces={crucesIzquierda}
                     wing="left"
                     title={ronda.nombre}
+                    isPublic={isPublic}
                   />
                 );
               })}
@@ -441,11 +435,15 @@ export default function BilateralBracketView({
                     cruces={crucesDerecha}
                     wing="right"
                     title={ronda.nombre}
+                    isPublic={isPublic}
                   />
                 );
               })}
             </div>
           </div>
+
+          {/* PIE DE PATROCINADORES OFICIALES */}
+          <BracketFooterPatrocinadores torneo={torneo} />
         </div>
       </div>
     </div>

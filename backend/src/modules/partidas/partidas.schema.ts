@@ -48,3 +48,14 @@ export const cambioTurnoSchema = z.object({
 });
 
 export const confirmarSchema = z.object({});
+
+export const ajustarMarcadorAdminSchema = z.object({
+  admin_password: z.string().min(1, 'La clave de administrador es obligatoria'),
+  carambolas_a: z.coerce.number().int().min(0, 'Las carambolas no pueden ser negativas'),
+  carambolas_b: z.coerce.number().int().min(0, 'Las carambolas no pueden ser negativas'),
+  entradas_a: z.coerce.number().int().min(0, 'Las entradas no pueden ser negativas'),
+  entradas_b: z.coerce.number().int().min(0, 'Las entradas no pueden ser negativas'),
+  finalizar: z.boolean().default(true),
+  ganador_id: z.string().uuid().optional().nullable(),
+  motivo: z.string().optional(),
+});

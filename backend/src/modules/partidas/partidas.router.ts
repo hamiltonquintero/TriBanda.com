@@ -22,11 +22,13 @@ router.patch('/:id/rechazar-correccion', authGuard, roleGuard('admin'), ctrl.rec
 router.patch('/:id/asignar-juez', authGuard, roleGuard('admin', 'juez'), ctrl.asignarJuez);
 
 // Juez o Admin
+router.post('/verificar-admin', authGuard, roleGuard('juez', 'admin'), ctrl.verificarAdmin);
 router.patch('/:id/iniciar', authGuard, roleGuard('juez', 'admin'), ctrl.iniciarPartida);
 router.post('/:id/entrada', authGuard, roleGuard('juez', 'admin'), ctrl.registrarEntrada);
 router.post('/:id/marcador', authGuard, roleGuard('juez', 'admin'), ctrl.marcadorAccion);
 router.post('/:id/turno', authGuard, roleGuard('juez', 'admin'), ctrl.cambioTurno);
 router.patch('/:id/set/:set_numero/finalizar', authGuard, roleGuard('juez', 'admin'), ctrl.finalizarSet);
+router.patch('/:id/set/:set_numero/ajustar-admin', authGuard, roleGuard('juez', 'admin'), ctrl.ajustarMarcadorAdmin);
 router.patch('/:id/set/:set_numero/desempate', authGuard, roleGuard('juez', 'admin'), ctrl.resolverDesempateSet);
 router.patch('/:id/confirmar', authGuard, roleGuard('juez', 'admin'), ctrl.confirmarPartida);
 router.post('/:id/solicitar-correccion', authGuard, roleGuard('juez', 'admin'), ctrl.solicitarCorreccion);

@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import { Patrocinador } from '../../types';
+import IdentidadTorneoForm from '../../components/IdentidadTorneoForm';
 
 const schema = z.object({
   nombre: z.string().min(2, 'Nombre requerido'),
@@ -37,13 +40,28 @@ export default function NuevoTorneoPage() {
   const esModoLibre = watch('modo_libre');
   const distanciaRelampago = watch('distancia_relampago');
 
+  const [clubOrganizador, setClubOrganizador] = useState('');
+  const [logoClubUrl, setLogoClubUrl] = useState('');
+  const [patrocinadores, setPatrocinadores] = useState<Patrocinador[]>([]);
+
   async function onSubmit(data: Form) {
     try {
+      const patrocinadoresLimpios = patrocinadores
+        .map((p) => ({
+          nombre: p.nombre.trim(),
+          ...(p.logo_url?.trim() ? { logo_url: p.logo_url.trim() } : {}),
+        }))
+        .filter((p) => p.nombre.length > 0 || Boolean(p.logo_url))
+        .slice(0, 4);
+
       const payload = {
         ...data,
         total_sets_default: data.modalidad === 'profesional' ? 3 : 1,
         fecha_inicio: new Date(data.fecha_inicio).toISOString(),
         fecha_fin: new Date(data.fecha_fin).toISOString(),
+        club_organizador: clubOrganizador.trim() || null,
+        logo_club_url: logoClubUrl.trim() || null,
+        patrocinadores: patrocinadoresLimpios,
       };
       const res = await api.post('/torneos', payload);
       navigate(`/torneos/${res.data.id}`);
@@ -239,6 +257,15 @@ export default function NuevoTorneoPage() {
           <input {...register('incremento')} type="number" step="0.01" min="0" max="10" className="input" placeholder="Ej: 0.30 para 30%" />
           <p className="text-xs text-gray-400 mt-1">Escribe el porcentaje como decimal (0.30 = 30%, 0.50 = 50%).</p>
         </div>
+
+        <IdentidadTorneoForm
+          clubOrganizador={clubOrganizador}
+          onClubOrganizadorChange={setClubOrganizador}
+          logoClubUrl={logoClubUrl}
+          onLogoClubUrlChange={setLogoClubUrl}
+          patrocinadores={patrocinadores}
+          onPatrocinadoresChange={setPatrocinadores}
+        />
 
         {errors.root && <p className="error text-center">{errors.root.message}</p>}
 

@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+export const patrocinadorSchema = z.object({
+  nombre: z.string().max(120),
+  logo_url: z.string().nullable().optional(),
+});
+
 const torneoBase = z.object({
   nombre: z.string().min(2, 'Nombre requerido'),
   descripcion: z.string().optional(),
@@ -13,6 +18,9 @@ const torneoBase = z.object({
   limite_entradas: z.coerce.number().int().min(5).max(100).nullable().optional(),
   modo_libre: z.boolean().default(false),
   total_sets_default: z.coerce.number().int().min(1).max(5).default(1),
+  club_organizador: z.string().max(120).nullable().optional(),
+  logo_club_url: z.string().nullable().optional(),
+  patrocinadores: z.array(patrocinadorSchema).max(4, 'Máximo 4 patrocinadores').nullable().optional(),
 });
 
 export const crearTorneoSchema = torneoBase.refine(

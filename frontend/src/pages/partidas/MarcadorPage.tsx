@@ -52,6 +52,17 @@ export default function MarcadorPage() {
   const [modalCambiarJuez, setModalCambiarJuez] = useState(false);
   const [modalDesempateOro, setModalDesempateOro] = useState(false);
 
+  // Estados para el modal administrativo de ajuste y finalización con clave
+  const [modalAdminMarcador, setModalAdminMarcador] = useState(false);
+  const [adminPass, setAdminPass] = useState('');
+  const [adminVerificado, setAdminVerificado] = useState(false);
+  const [adminError, setAdminError] = useState('');
+  const [ajusteCarA, setAjusteCarA] = useState<number>(0);
+  const [ajusteEntA, setAjusteEntA] = useState<number>(0);
+  const [ajusteCarB, setAjusteCarB] = useState<number>(0);
+  const [ajusteEntB, setAjusteEntB] = useState<number>(0);
+  const [ajusteMotivo, setAjusteMotivo] = useState<string>('');
+
   // Estados para el protocolo previo de inicio
   const [salidaJugadorId, setSalidaJugadorId] = useState<string>('');
   const [bolaA, setBolaA] = useState<'blanca' | 'amarilla' | 'azul'>('blanca');
@@ -316,6 +327,51 @@ export default function MarcadorPage() {
     onSuccess: (res) => {
       if (res?.data) qc.setQueryData(['marcador', id], res.data);
       else qc.invalidateQueries({ queryKey: ['marcador', id] });
+    },
+  });
+
+  const verificarAdminMut = useMutation({
+    mutationFn: (password: string) => api.post('/partidas/verificar-admin', { password }),
+    onSuccess: () => {
+      setAdminVerificado(true);
+      setAdminError('');
+    },
+    onError: (err: any) => {
+      setAdminError(err.response?.data?.error || 'Clave de administrador incorrecta');
+    },
+  });
+
+  const ajustarAdminMut = useMutation({
+    mutationFn: (payload: {
+      set_numero: number;
+      admin_password: string;
+      carambolas_a: number;
+      carambolas_b: number;
+      entradas_a: number;
+      entradas_b: number;
+      finalizar: boolean;
+      motivo?: string;
+    }) =>
+      api.patch(`/partidas/${id}/set/${payload.set_numero}/ajustar-admin`, {
+        admin_password: payload.admin_password,
+        carambolas_a: payload.carambolas_a,
+        carambolas_b: payload.carambolas_b,
+        entradas_a: payload.entradas_a,
+        entradas_b: payload.entradas_b,
+        finalizar: payload.finalizar,
+        motivo: payload.motivo,
+      }),
+    onSuccess: (res) => {
+      setModalAdminMarcador(false);
+      setAdminPass('');
+      setAdminVerificado(false);
+      setAdminError('');
+      if (res?.data) qc.setQueryData(['marcador', id], res.data);
+      else qc.invalidateQueries({ queryKey: ['marcador', id] });
+      qc.invalidateQueries({ queryKey: ['planilla', id] });
+    },
+    onError: (err: any) => {
+      setAdminError(err.response?.data?.error || 'Error al aplicar el ajuste de administrador');
     },
   });
 
@@ -1058,11 +1114,22 @@ export default function MarcadorPage() {
         {puedeEditar && setData && !setData.ganador_id && !setEnDesempateOro && (
           <div className="flex flex-wrap items-center justify-center gap-2 mt-5">
             <button
-              onClick={() => finSet.mutate(setActivo)}
-              disabled={finSet.isPending}
-              className="text-gray-300 hover:text-white text-xs bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-lg transition active:scale-95 cursor-pointer"
+              type="button"
+              onClick={() => {
+                setAdminPass('');
+                setAdminVerificado(false);
+                setAdminError('');
+                setAjusteCarA(setData.carambolas_a ?? 0);
+                setAjusteEntA(setData.entradas_a ?? 0);
+                setAjusteCarB(setData.carambolas_b ?? 0);
+                setAjusteEntB(setData.entradas_b ?? 0);
+                setAjusteMotivo('');
+                setModalAdminMarcador(true);
+              }}
+              className="text-gray-200 hover:text-white text-xs bg-white/10 hover:bg-white/20 border border-white/25 px-4 py-2 rounded-lg transition active:scale-95 cursor-pointer flex items-center gap-1.5"
             >
-              {total_sets === 1 ? '🏁 Concluir y Finalizar Partida' : `Finalizar set ${setActivo}`}
+              <span>🔒</span>
+              <span>{total_sets === 1 ? '🏁 Concluir y Finalizar Partida' : `Finalizar set ${setActivo}`}</span>
             </button>
             <button
               type="button"
@@ -1103,6 +1170,235 @@ export default function MarcadorPage() {
           </div>
         )}
       </div>
+
+      {/* Modal Administrativo: Validación de Clave + Ajuste de Marcador y Finalización */}
+      {modalAdminMarcador && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-lg border border-gray-100 text-gray-900 animate-fade-in">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+              <h4 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
+                <span>{adminVerificado ? '⚙️' : '🔐'}</span>
+                <span>
+                  {adminVerificado
+                    ? `Ajuste de Marcador y Cierre (Set ${setActivo})`
+                    : 'Acceso Exclusivo de Administrador'}
+                </span>
+              </h4>
+              <button
+                type="button"
+                onClick={() => setModalAdminMarcador(false)}
+                className="text-gray-400 hover:text-gray-600 font-bold text-lg leading-none"
+              >
+                ✕
+              </button>
+            </div>
+
+            {!adminVerificado ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!adminPass.trim()) {
+                    setAdminError('Ingresa la contraseña de administrador');
+                    return;
+                  }
+                  verificarAdminMut.mutate(adminPass);
+                }}
+                className="space-y-4"
+              >
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Esta opción está protegida. Ingresa la clave del administrador para poder finalizar la partida o corregir manualmente las carambolas y entradas de cada jugador.
+                </p>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                    Contraseña de Administrador
+                  </label>
+                  <input
+                    type="password"
+                    value={adminPass}
+                    onChange={(e) => {
+                      setAdminPass(e.target.value);
+                      if (adminError) setAdminError('');
+                    }}
+                    placeholder="••••••••"
+                    autoFocus
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none text-sm"
+                  />
+                </div>
+                {adminError && (
+                  <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    ⚠️ {adminError}
+                  </p>
+                )}
+                <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => setModalAdminMarcador(false)}
+                    className="btn-secondary text-xs"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={verificarAdminMut.isPending}
+                    className="bg-primary-700 hover:bg-primary-800 text-white font-bold px-5 py-2 rounded-lg text-xs transition cursor-pointer disabled:opacity-60"
+                  >
+                    {verificarAdminMut.isPending ? 'Verificando...' : '🔓 Desbloquear'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Puedes ajustar las <strong>carambolas</strong> y <strong>entradas</strong> de cada jugador en el Set {setActivo} para corregir cualquier inconsistencia y recalcular el promedio, o finalizar directamente.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Jugador A */}
+                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-2.5">
+                    <div className="font-extrabold text-xs text-gray-900 uppercase tracking-wide truncate border-b border-gray-200 pb-1.5">
+                      {jugador_a.nombre_completo}
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                        Carambolas (Set {setActivo})
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={ajusteCarA}
+                        onChange={(e) => setAjusteCarA(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-bold text-center text-base focus:ring-2 focus:ring-primary-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                        Entradas (Set {setActivo})
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={ajusteEntA}
+                        onChange={(e) => setAjusteEntA(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-bold text-center text-base focus:ring-2 focus:ring-primary-500 outline-none"
+                      />
+                    </div>
+                    <div className="text-[11px] text-center text-gray-500 pt-1">
+                      Promedio set:{' '}
+                      <span className="font-bold text-primary-700">
+                        {(ajusteEntA > 0 ? ajusteCarA / ajusteEntA : 0).toFixed(3)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Jugador B */}
+                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-2.5">
+                    <div className="font-extrabold text-xs text-gray-900 uppercase tracking-wide truncate border-b border-gray-200 pb-1.5">
+                      {jugador_b.nombre_completo}
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                        Carambolas (Set {setActivo})
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={ajusteCarB}
+                        onChange={(e) => setAjusteCarB(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-bold text-center text-base focus:ring-2 focus:ring-primary-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                        Entradas (Set {setActivo})
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={ajusteEntB}
+                        onChange={(e) => setAjusteEntB(Math.max(0, parseInt(e.target.value || '0', 10)))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-bold text-center text-base focus:ring-2 focus:ring-primary-500 outline-none"
+                      />
+                    </div>
+                    <div className="text-[11px] text-center text-gray-500 pt-1">
+                      Promedio set:{' '}
+                      <span className="font-bold text-primary-700">
+                        {(ajusteEntB > 0 ? ajusteCarB / ajusteEntB : 0).toFixed(3)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                    Observación / Motivo (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={ajusteMotivo}
+                    onChange={(e) => setAjusteMotivo(e.target.value)}
+                    placeholder="Ej: Corrección de entrada o cierre administrativo"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:ring-2 focus:ring-primary-500 outline-none"
+                  />
+                </div>
+
+                {adminError && (
+                  <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    ⚠️ {adminError}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row justify-end gap-2 pt-3 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => setModalAdminMarcador(false)}
+                    className="btn-secondary text-xs order-3 sm:order-1"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ajustarAdminMut.isPending}
+                    onClick={() =>
+                      ajustarAdminMut.mutate({
+                        set_numero: setActivo,
+                        admin_password: adminPass,
+                        carambolas_a: ajusteCarA,
+                        carambolas_b: ajusteCarB,
+                        entradas_a: ajusteEntA,
+                        entradas_b: ajusteEntB,
+                        finalizar: false,
+                        motivo: ajusteMotivo,
+                      })
+                    }
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-lg text-xs transition cursor-pointer disabled:opacity-60 order-2"
+                  >
+                    💾 Solo Corregir Marcador
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ajustarAdminMut.isPending}
+                    onClick={() =>
+                      ajustarAdminMut.mutate({
+                        set_numero: setActivo,
+                        admin_password: adminPass,
+                        carambolas_a: ajusteCarA,
+                        carambolas_b: ajusteCarB,
+                        entradas_a: ajusteEntA,
+                        entradas_b: ajusteEntB,
+                        finalizar: true,
+                        motivo: ajusteMotivo,
+                      })
+                    }
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-lg text-xs transition cursor-pointer disabled:opacity-60 order-1 sm:order-3"
+                  >
+                    🏁 Guardar y Finalizar {total_sets === 1 ? 'Partida' : `Set ${setActivo}`}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Modal para declarar Carambola de Oro manualmente */}
       {modalDesempateOro && (

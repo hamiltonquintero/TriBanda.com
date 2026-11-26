@@ -108,6 +108,9 @@ model Torneo {
   limite_entradas Int?
   modo_libre   Boolean      @default(false)
   total_sets_default Int    @default(1)
+  club_organizador String?
+  logo_club_url    String?
+  patrocinadores   Json?
   created_at   DateTime     @default(now())
 
   fases         Fase[]

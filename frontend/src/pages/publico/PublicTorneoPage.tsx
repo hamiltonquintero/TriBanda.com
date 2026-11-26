@@ -273,7 +273,7 @@ export default function PublicTorneoPage() {
                 El cuadro de llaves aún no ha sido publicado.
               </div>
             ) : (
-              <BilateralBracketView bracket={bracket} torneoNombre={torneo?.nombre} isPublic={true} />
+              <BilateralBracketView bracket={bracket} torneo={torneo} torneoNombre={torneo?.nombre} isPublic={true} />
             )}
           </div>
         )}

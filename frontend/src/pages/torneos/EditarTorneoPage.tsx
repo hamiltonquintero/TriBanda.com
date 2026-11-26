@@ -1,11 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
-import { Torneo } from '../../types';
+import { Patrocinador, Torneo } from '../../types';
+import IdentidadTorneoForm from '../../components/IdentidadTorneoForm';
 
 const schema = z.object({
   nombre: z.string().min(2, 'Nombre requerido'),
@@ -46,6 +47,10 @@ export default function EditarTorneoPage() {
   const esModoLibre = watch('modo_libre');
   const distanciaRelampago = watch('distancia_relampago');
 
+  const [clubOrganizador, setClubOrganizador] = useState('');
+  const [logoClubUrl, setLogoClubUrl] = useState('');
+  const [patrocinadores, setPatrocinadores] = useState<Patrocinador[]>([]);
+
   useEffect(() => {
     if (!torneo) return;
     reset({
@@ -61,14 +66,35 @@ export default function EditarTorneoPage() {
       limite_entradas: torneo.limite_entradas ?? 25,
       modo_libre: !!torneo.modo_libre,
     });
+    setClubOrganizador(torneo.club_organizador ?? '');
+    setLogoClubUrl(torneo.logo_club_url ?? '');
+    setPatrocinadores(
+      Array.isArray(torneo.patrocinadores)
+        ? torneo.patrocinadores.slice(0, 4).map((p) => ({
+            nombre: p.nombre ?? '',
+            logo_url: p.logo_url ?? '',
+          }))
+        : []
+    );
   }, [torneo, reset]);
 
   async function onSubmit(data: Form) {
     try {
+      const patrocinadoresLimpios = patrocinadores
+        .map((p) => ({
+          nombre: p.nombre.trim(),
+          ...(p.logo_url?.trim() ? { logo_url: p.logo_url.trim() } : {}),
+        }))
+        .filter((p) => p.nombre.length > 0 || Boolean(p.logo_url))
+        .slice(0, 4);
+
       const payload = {
         ...data,
         fecha_inicio: new Date(data.fecha_inicio).toISOString(),
         fecha_fin: new Date(data.fecha_fin).toISOString(),
+        club_organizador: clubOrganizador.trim() || null,
+        logo_club_url: logoClubUrl.trim() || null,
+        patrocinadores: patrocinadoresLimpios,
       };
       await api.put(`/torneos/${id}`, payload);
       navigate(`/torneos/${id}`);
@@ -261,6 +287,15 @@ export default function EditarTorneoPage() {
           <input {...register('incremento')} type="number" step="0.01" min="0" max="10" className="input" placeholder="Ej: 0.30 para 30%" />
           <p className="text-xs text-gray-400 mt-1">Escribe el porcentaje como decimal (0.30 = 30%, 0.50 = 50%)</p>
         </div>
+
+        <IdentidadTorneoForm
+          clubOrganizador={clubOrganizador}
+          onClubOrganizadorChange={setClubOrganizador}
+          logoClubUrl={logoClubUrl}
+          onLogoClubUrlChange={setLogoClubUrl}
+          patrocinadores={patrocinadores}
+          onPatrocinadoresChange={setPatrocinadores}
+        />
 
         {errors.root && <p className="error text-center">{errors.root.message}</p>}
 

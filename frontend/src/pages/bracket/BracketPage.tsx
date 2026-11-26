@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import html2canvas from 'html2canvas';
 import api from '../../services/api';
-import { BracketData, Fase, InfoClasificados } from '../../types';
+import { BracketData, Fase, InfoClasificados, Torneo } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import BilateralBracketView from './BilateralBracketView';
+import { BracketFooterPatrocinadores, BracketHeaderMembrete } from './BracketMembrete';
 
 export default function BracketPage() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +16,14 @@ export default function BracketPage() {
   const qc = useQueryClient();
   const [tamanoManual, setTamanoManual] = useState<number>(0); // 0 = Automático según número real de clasificados
   const [viewMode, setViewMode] = useState<'bilateral' | 'clasica'>('bilateral');
+  const [exportandoImagen, setExportandoImagen] = useState(false);
+  const bracketExportRef = useRef<HTMLDivElement>(null);
+
+  const { data: torneo } = useQuery<Torneo>({
+    queryKey: ['torneo', torneoId],
+    queryFn: () => api.get(`/torneos/${torneoId}`).then((r) => r.data),
+    enabled: !!torneoId,
+  });
 
   const { data: fases = [] } = useQuery<Fase[]>({
     queryKey: ['fases', torneoId],
@@ -72,10 +82,73 @@ export default function BracketPage() {
     ? infoClasificados.total_clasificados
     : inscripciones.length;
 
+  function handleImprimir() {
+    const el = bracketExportRef.current;
+    if (el) {
+      // Calcular escala exacta para encajar en una sola hoja Carta horizontal (margin 6mm => ~1000x740px a 96dpi)
+      const naturalW = el.scrollWidth || el.offsetWidth || 1000;
+      const naturalH = el.scrollHeight || el.offsetHeight || 700;
+      const scaleW = 980 / naturalW;
+      const scaleH = 720 / naturalH;
+      const printScale = Math.min(1, scaleW, scaleH);
+      document.documentElement.style.setProperty('--bracket-print-scale', printScale.toFixed(4));
+    } else {
+      document.documentElement.style.setProperty('--bracket-print-scale', '1');
+    }
+    window.print();
+  }
+
+  async function handleDescargarImagen() {
+    const el = bracketExportRef.current;
+    if (!el || exportandoImagen) return;
+
+    setExportandoImagen(true);
+    try {
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: el.scrollWidth + 48,
+        windowHeight: el.scrollHeight + 48,
+        onclone: (clonedDoc) => {
+          clonedDoc.querySelectorAll('.no-export').forEach((node) => {
+            (node as HTMLElement).style.display = 'none';
+          });
+          clonedDoc.querySelectorAll('.bracket-export-surface').forEach((node) => {
+            const htmlNode = node as HTMLElement;
+            htmlNode.style.transform = 'none';
+          });
+          clonedDoc.querySelectorAll('.bracket-scroll-container').forEach((node) => {
+            const htmlNode = node as HTMLElement;
+            htmlNode.style.overflow = 'visible';
+          });
+        },
+      });
+
+      const slug = (torneo?.nombre || 'torneo')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+
+      const link = document.createElement('a');
+      link.download = `cuadro-${slug || 'playoffs'}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+    } catch (err) {
+      console.error('Error al generar imagen del cuadro:', err);
+      alert('No se pudo generar la imagen del cuadro. Si usas logos con enlace web externo, verifica que permitan acceso CORS o súbelos como archivo.');
+    } finally {
+      setExportandoImagen(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-heading font-bold text-gray-900 flex items-center gap-2">
             <span className="material-icons text-primary-600">account_tree</span>
@@ -86,37 +159,58 @@ export default function BracketPage() {
           </Link>
         </div>
 
-        {/* Selector de Vista: Bilateral vs Clásica */}
+        {/* Barra de acciones: Vista + Imprimir + Descargar PNG */}
         {data && data.rondas.length > 0 && (
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 shadow-sm self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">
+              <button
+                onClick={() => setViewMode('bilateral')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+                  viewMode === 'bilateral'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span className="material-icons text-sm">view_timeline</span>
+                Bilateral (Playoffs 32 TV)
+              </button>
+              <button
+                onClick={() => setViewMode('clasica')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+                  viewMode === 'clasica'
+                    ? 'bg-primary-600 text-white shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span className="material-icons text-sm">view_column</span>
+                Clásica (Horizontal)
+              </button>
+            </div>
+
             <button
-              onClick={() => setViewMode('bilateral')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
-                viewMode === 'bilateral'
-                  ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              type="button"
+              onClick={handleImprimir}
+              className="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5"
             >
-              <span className="material-icons text-sm">view_timeline</span>
-              Bilateral (Playoffs 32 TV)
+              <span>🖨️</span>
+              <span>Imprimir / PDF (Hoja Carta)</span>
             </button>
+
             <button
-              onClick={() => setViewMode('clasica')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
-                viewMode === 'clasica'
-                  ? 'bg-primary-600 text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
+              type="button"
+              onClick={handleDescargarImagen}
+              disabled={exportandoImagen}
+              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5"
             >
-              <span className="material-icons text-sm">view_column</span>
-              Clásica (Horizontal)
+              <span>📸</span>
+              <span>{exportandoImagen ? 'Generando PNG...' : 'Descargar Imagen (WhatsApp)'}</span>
             </button>
           </div>
         )}
       </div>
 
       {/* Banner de Guía Asistida en Bracket */}
-      <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="no-print bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
         <div className="flex items-center gap-3">
           <span className="w-9 h-9 rounded-xl bg-amber-500 text-black font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
             4
@@ -228,30 +322,43 @@ export default function BracketPage() {
       {isLoading && <p className="text-gray-500">Cargando bracket...</p>}
 
       {!isLoading && data && data.rondas.length > 0 && (
-        <div className="space-y-6">
+        <div className="space-y-6 bracket-print-area">
           {/* MODO 1: VISTA BILATERAL (PLAYOFFS 32 TV) */}
           {viewMode === 'bilateral' ? (
-            <BilateralBracketView bracket={data} torneoNombre={torneoId} />
+            <BilateralBracketView
+              bracket={data}
+              torneo={torneo}
+              torneoNombre={torneo?.nombre}
+              exportRef={bracketExportRef}
+            />
           ) : (
             /* MODO 2: VISTA CLÁSICA HORIZONTAL */
-            <div className="space-y-6">
-              {/* Campeón y Subcampeón */}
-              {data.campeon && (
-                <div className="bg-gradient-to-r from-emerald-800 via-green-700 to-emerald-900 rounded-2xl p-6 text-center text-white shadow-xl">
-                  <p className="text-5xl mb-2">🏆</p>
-                  <h2 className="text-3xl font-heading font-extrabold">{data.campeon.nombre_completo}</h2>
-                  <p className="text-green-200 text-sm mt-1">
-                    {data.campeon.club?.nombre ?? data.campeon.club_ciudad} — ¡CAMPEÓN DEL TORNEO!
-                  </p>
-                  {data.subcampeon && (
-                    <p className="text-xs text-green-100/70 mt-2">
-                      🥈 Subcampeón: {data.subcampeon.nombre_completo}
-                    </p>
-                  )}
-                </div>
-              )}
+            <div className="bracket-scroll-container overflow-x-auto pb-6 rounded-2xl bg-white border border-gray-200 shadow-inner">
+              <div ref={bracketExportRef} className="bracket-export-surface min-w-max mx-auto p-6 bg-white space-y-6">
+                {/* Membrete Superior Oficial */}
+                <BracketHeaderMembrete
+                  torneo={torneo}
+                  fallbackNombre={torneo?.nombre}
+                  bracketSize={data.tamano}
+                  showPlayoffsBadge={true}
+                />
 
-              <div className="overflow-x-auto pb-6">
+                {/* Campeón y Subcampeón */}
+                {data.campeon && (
+                  <div className="bg-gradient-to-r from-emerald-800 via-green-700 to-emerald-900 rounded-2xl p-6 text-center text-white shadow-xl">
+                    <p className="text-5xl mb-2">🏆</p>
+                    <h2 className="text-3xl font-heading font-extrabold">{data.campeon.nombre_completo}</h2>
+                    <p className="text-green-200 text-sm mt-1">
+                      {data.campeon.club?.nombre ?? data.campeon.club_ciudad} — ¡CAMPEÓN DEL TORNEO!
+                    </p>
+                    {data.subcampeon && (
+                      <p className="text-xs text-green-100/70 mt-2">
+                        🥈 Subcampeón: {data.subcampeon.nombre_completo}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex gap-6 min-w-max">
                   {data.rondas.map((ronda) => {
                     const esAjuste = ronda.es_ajuste || ronda.numero === 99;
@@ -379,7 +486,7 @@ export default function BracketPage() {
 
                                 {/* Enlace directo a la partida */}
                                 {partida && (
-                                  <div className="mt-2 pt-1.5 flex justify-end gap-2 border-t border-gray-100">
+                                  <div className="no-print no-export mt-2 pt-1.5 flex justify-end gap-2 border-t border-gray-100">
                                     <Link
                                       to={`/partidas/${partida.id}/marcador`}
                                       className="text-[11px] text-primary-600 hover:text-primary-800 font-semibold"
@@ -396,13 +503,16 @@ export default function BracketPage() {
                     );
                   })}
                 </div>
+
+                {/* Pie de Patrocinadores Oficiales */}
+                <BracketFooterPatrocinadores torneo={torneo} />
               </div>
             </div>
           )}
 
           {/* Regenerar */}
           {hasRole('admin') && (
-            <div className="pt-4 border-t border-gray-200 flex items-center justify-between">
+            <div className="no-print pt-4 border-t border-gray-200 flex items-center justify-between">
               <button
                 onClick={() => {
                   if (

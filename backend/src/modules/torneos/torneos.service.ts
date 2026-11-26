@@ -1,7 +1,13 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma';
 import { obtenerRankingTorneo, asignarPuntosPosicionFinal } from '../ranking/ranking.service';
 import { obtenerBracket } from '../bracket/bracket.service';
 import { listarGrupos } from '../grupos/grupos.service';
+
+export interface PatrocinadorInput {
+  nombre: string;
+  logo_url?: string | null;
+}
 
 export async function listarTorneos() {
   return prisma.torneo.findMany({
@@ -39,11 +45,20 @@ export async function crearTorneo(data: {
   limite_entradas?: number | null;
   modo_libre?: boolean;
   total_sets_default?: number;
+  club_organizador?: string | null;
+  logo_club_url?: string | null;
+  patrocinadores?: PatrocinadorInput[] | null;
 }) {
+  const { patrocinadores, ...rest } = data;
   const setsDefault = data.modalidad === 'profesional' ? (data.total_sets_default ?? 3) : 1;
   return prisma.torneo.create({
     data: {
-      ...data,
+      ...rest,
+      ...(patrocinadores !== undefined && {
+        patrocinadores: patrocinadores === null
+          ? Prisma.JsonNull
+          : (patrocinadores as unknown as Prisma.InputJsonValue),
+      }),
       total_sets_default: setsDefault,
       fecha_inicio: new Date(data.fecha_inicio),
       fecha_fin: new Date(data.fecha_fin),
@@ -64,14 +79,23 @@ export async function editarTorneo(id: string, data: Partial<{
   limite_entradas: number | null;
   modo_libre: boolean;
   total_sets_default: number;
+  club_organizador: string | null;
+  logo_club_url: string | null;
+  patrocinadores: PatrocinadorInput[] | null;
 }>) {
   const torneo = await prisma.torneo.findUnique({ where: { id } });
   if (!torneo) throw new Error('Torneo no encontrado');
 
+  const { patrocinadores, ...rest } = data;
   return prisma.torneo.update({
     where: { id },
     data: {
-      ...data,
+      ...rest,
+      ...(patrocinadores !== undefined && {
+        patrocinadores: patrocinadores === null
+          ? Prisma.JsonNull
+          : (patrocinadores as unknown as Prisma.InputJsonValue),
+      }),
       ...(data.fecha_inicio && { fecha_inicio: new Date(data.fecha_inicio) }),
       ...(data.fecha_fin && { fecha_fin: new Date(data.fecha_fin) }),
     },
