@@ -14,22 +14,20 @@
 
 /* ─── FONDO MESA DE BILLAR ────────────────────────────────────────── */
 .bg-billar {
-  background:
-    linear-gradient(135deg, rgba(27, 94, 32, 0.82) 0%, rgba(27, 94, 32, 0.65) 40%, rgba(20, 70, 20, 0.75) 100%),
-    url('https://images.unsplash.com/photo-1615722539220-e67db1e8e9b0?w=1920&q=80') center/cover no-repeat fixed;
-  background-color: #1B5E20;
+  background-color: #144a22;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(46, 125, 50, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(27, 94, 32, 0.65) 0%, transparent 60%),
+    linear-gradient(155deg, #165324 0%, #144a22 50%, #0f3a1b 100%);
   min-height: 100vh;
 }
 
-/* Textura de fieltro verde (fallback sin imagen) */
+/* Micro-textura sutil de fieltro sin background-attachment fixed (fluido en iPad/iOS) */
 .bg-billar::before {
   content: '';
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background:
-    radial-gradient(ellipse at 30% 50%, rgba(46, 125, 50, 0.3) 0%, transparent 70%),
-    radial-gradient(ellipse at 70% 30%, rgba(56, 142, 60, 0.2) 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 80%, rgba(27, 94, 32, 0.4) 0%, transparent 50%);
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Ccircle cx='10' cy='10' r='1'/%3E%3Ccircle cx='40' cy='25' r='1'/%3E%3Ccircle cx='25' cy='45' r='1'/%3E%3Ccircle cx='52' cy='52' r='1'/%3E%3C/g%3E%3C/svg%3E");
   pointer-events: none;
   z-index: 0;
 }
@@ -60,8 +58,14 @@
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-secondary {
+    @apply bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 text-sm font-semibold
+           px-4 py-2.5 rounded-lg transition shadow-sm
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-accent {
     @apply bg-accent-400 hover:bg-accent-500 text-gray-900 text-sm font-semibold
-           px-5 py-2.5 rounded-lg transition shadow-md;
+           px-5 py-2.5 rounded-lg transition shadow-md
+           disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-outline {
     @apply bg-white/10 hover:bg-white/20 text-white text-sm font-medium
@@ -111,6 +115,12 @@
   .badge-gray {
     @apply inline-block px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium
            rounded-full;
+  }
+  .badge-primary {
+    @apply inline-flex items-center px-2.5 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-full;
+  }
+  .badge-blue {
+    @apply inline-flex items-center px-2.5 py-0.5 bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold rounded-full;
   }
 
   /* ─── ESTADO BADGES ───────────────────────────────────────────────── */

@@ -341,17 +341,17 @@ export default function GruposPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-gray-900">
-            <span className="material-icons text-primary-600 align-middle mr-2">groups</span>
+          <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+            <span className="material-icons text-accent-400">groups</span>
             Fase de Grupos
           </h1>
-          <Link to={`/torneos/${torneoId}`} className="text-sm text-primary-600 hover:underline">← Volver al torneo</Link>
+          <Link to={`/torneos/${torneoId}`} className="text-sm text-amber-300 hover:text-amber-200 hover:underline font-medium">← Volver al torneo</Link>
         </div>
         <div className="flex flex-wrap gap-2">
           {grupos && grupos.length > 0 && (
             <button
               onClick={exportarImprimirGrupos}
-              className="btn-outline text-xs text-gray-700 border-gray-300 hover:bg-gray-50 flex items-center gap-1 shadow-2xs"
+              className="text-xs px-3.5 py-2 rounded-lg bg-white/95 hover:bg-white text-gray-800 border border-white/60 flex items-center gap-1 shadow-sm font-semibold transition"
               title="Imprimir o exportar cartelera de grupos en PDF"
             >
               <span className="material-icons text-sm">print</span>
@@ -361,7 +361,7 @@ export default function GruposPage() {
           {infoClasificados?.tabla_general && infoClasificados.tabla_general.length > 0 && (
             <button
               onClick={exportarImprimirTablaGeneral}
-              className="btn-outline text-xs text-emerald-800 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 flex items-center gap-1 font-semibold shadow-2xs"
+              className="text-xs px-3.5 py-2 rounded-lg text-emerald-800 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 flex items-center gap-1 font-semibold shadow-sm transition"
               title="Imprimir o exportar lista general de siembra (L. General) en formato listado"
             >
               <span className="material-icons text-sm">format_list_numbered</span>
@@ -372,7 +372,7 @@ export default function GruposPage() {
             <>
               <button
                 onClick={() => setSorteoOpen(true)}
-                className="btn-primary text-xs flex items-center gap-1 shadow-sm"
+                className="btn-accent text-xs flex items-center gap-1 shadow-sm"
               >
                 <span>🎲</span> Sorteo automático
               </button>
@@ -380,7 +380,7 @@ export default function GruposPage() {
               <button
                 onClick={() => generarPartidas.mutate()}
                 disabled={generarPartidas.isPending}
-                className="btn-outline text-xs text-primary-700 border-primary-400 bg-primary-50/50 hover:bg-primary-100 flex items-center gap-1 font-semibold"
+                className="text-xs px-3.5 py-2 rounded-lg text-primary-800 border border-primary-300 bg-primary-50 hover:bg-primary-100 flex items-center gap-1 font-semibold shadow-sm transition"
                 title="Genera automáticamente las partidas de todos los grupos"
               >
                 <span className="material-icons text-sm">auto_awesome</span>
@@ -400,7 +400,7 @@ export default function GruposPage() {
               <button
                 onClick={() => crearGrupo.mutate(nextNumero)}
                 disabled={crearGrupo.isPending}
-                className="btn-outline text-xs text-gray-700 border-gray-300 hover:bg-gray-50"
+                className="text-xs px-3.5 py-2 rounded-lg bg-white/95 hover:bg-white text-gray-800 border border-white/60 font-semibold shadow-sm transition"
               >
                 + Nuevo grupo
               </button>
@@ -410,7 +410,7 @@ export default function GruposPage() {
       </div>
 
       {/* Banner de Guía Asistida en Grupos */}
-      <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3">
           <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
             2
@@ -880,7 +880,7 @@ function SorteoModal({
         {/* Barra de estado y acciones rápidas de selección */}
         <div className="mt-3 bg-gray-50 p-3 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-gray-800 bg-white px-2.5 py-1 rounded-md border border-gray-200 shadow-2xs">
+            <span className="font-bold text-gray-800 bg-white px-2.5 py-1 rounded-md border border-gray-200 shadow-sm">
               🎯 {totalSeleccionados} seleccionados
             </span>
             <span className="text-gray-500">
@@ -892,7 +892,7 @@ function SorteoModal({
             <button
               type="button"
               onClick={chulearTodos}
-              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-semibold shadow-2xs transition"
+              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-semibold shadow-sm transition"
             >
               ✓ Chulear todos
             </button>
@@ -940,7 +940,7 @@ function SorteoModal({
               type="button"
               onClick={() => setFiltroPago('todos')}
               className={`px-3 py-1.5 rounded-md font-medium transition ${
-                filtroPago === 'todos' ? 'bg-white text-gray-900 shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-700'
+                filtroPago === 'todos' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               Todos ({totalInscritos})
@@ -949,7 +949,7 @@ function SorteoModal({
               type="button"
               onClick={() => setFiltroPago('pagados')}
               className={`px-3 py-1.5 rounded-md font-medium transition ${
-                filtroPago === 'pagados' ? 'bg-emerald-600 text-white shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-700'
+                filtroPago === 'pagados' ? 'bg-emerald-600 text-white shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               Pagados ({totalPagados})
@@ -958,7 +958,7 @@ function SorteoModal({
               type="button"
               onClick={() => setFiltroPago('pendientes')}
               className={`px-3 py-1.5 rounded-md font-medium transition ${
-                filtroPago === 'pendientes' ? 'bg-amber-500 text-white shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-700'
+                filtroPago === 'pendientes' ? 'bg-amber-500 text-white shadow-sm font-bold' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               Pendientes ({totalInscritos - totalPagados})

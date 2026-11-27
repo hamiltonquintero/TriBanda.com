@@ -150,18 +150,18 @@ export default function DetalleGrupoPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/15 pb-4">
         <div>
           <Link
             to={`/torneos/${torneoId}/fases/${faseId}/grupos`}
-            className="text-xs text-primary-600 hover:underline flex items-center gap-1"
+            className="text-xs text-amber-300 hover:text-amber-200 hover:underline flex items-center gap-1 font-medium"
           >
             <span>←</span> Volver a la cartelera de grupos
           </Link>
-          <h1 className="text-2xl font-bold font-heading text-gray-900 mt-1 flex items-center gap-2">
+          <h1 className="text-2xl font-bold font-heading text-white drop-shadow-sm mt-1 flex items-center gap-2">
             <span>🎱</span> Grupo {grupo.numero} {grupo.letra ? `— ${grupo.letra}` : ''}
           </h1>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-emerald-100/80">
             {grupo.jugadores?.length || 0} Jugadores asignados • {grupo.partidas?.length || 0} Partidas
           </p>
         </div>

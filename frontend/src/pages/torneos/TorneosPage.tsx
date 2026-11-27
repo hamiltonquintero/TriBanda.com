@@ -14,13 +14,13 @@ export default function TorneosPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-heading font-bold text-gray-900">
-          <span className="material-icons text-primary-600 align-middle mr-2">emoji_events</span>
+        <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+          <span className="material-icons text-accent-400">emoji_events</span>
           Torneos
         </h1>
         {hasRole('admin') && (
-          <Link to="/torneos/nuevo" className="btn-primary">
-            <span className="material-icons text-sm mr-1 align-middle">add</span>
+          <Link to="/torneos/nuevo" className="btn-accent flex items-center gap-1 shadow-lg">
+            <span className="material-icons text-sm">add</span>
             Nuevo torneo
           </Link>
         )}
@@ -48,15 +48,15 @@ export default function TorneosPage() {
         </div>
       </div>
 
-      {isLoading && <p className="text-gray-500">Cargando...</p>}
+      {isLoading && <p className="text-white/80">Cargando...</p>}
 
       {!isLoading && torneos.length === 0 && (
-        <div className="text-center py-20 text-gray-400">
-          <span className="material-icons text-6xl text-primary-300 mb-4 block">sports_score</span>
-          <p className="text-lg font-heading font-semibold text-gray-500">No hay torneos registrados</p>
-          <p className="text-sm mt-1">Crea el primer torneo para empezar</p>
+        <div className="text-center py-20 text-white/80">
+          <span className="material-icons text-6xl text-accent-300/70 mb-4 block">sports_score</span>
+          <p className="text-lg font-heading font-semibold text-white">No hay torneos registrados</p>
+          <p className="text-sm text-emerald-100/80 mt-1">Crea el primer torneo para empezar</p>
           {hasRole('admin') && (
-            <Link to="/torneos/nuevo" className="mt-4 inline-block btn-secondary">
+            <Link to="/torneos/nuevo" className="mt-4 inline-block btn-accent">
               <span className="material-icons text-sm mr-1 align-middle">add_circle</span>
               Crear torneo
             </Link>

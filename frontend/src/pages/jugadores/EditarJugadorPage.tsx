@@ -77,11 +77,11 @@ export default function EditarJugadorPage() {
     }
   }
 
-  if (isLoading || !jugador) return <p className="text-gray-500">Cargando jugador...</p>;
+  if (isLoading || !jugador) return <p className="text-white/80">Cargando jugador...</p>;
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Editar jugador</h1>
+      <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm mb-6">Editar jugador</h1>
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow p-6 space-y-5">
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -283,7 +283,7 @@ export default function DetalleTorneoPage() {
     }, 250);
   }
 
-  if (isLoading) return <p className="text-gray-500 py-12 text-center">Cargando torneo...</p>;
+  if (isLoading) return <p className="text-white/80 py-12 text-center">Cargando torneo...</p>;
   if (!torneo) return <p className="text-red-500 py-12 text-center">Torneo no encontrado</p>;
 
   const yaInscritosIds = new Set(inscripciones.map((ins) => ins.jugador_id));
@@ -360,7 +360,7 @@ export default function DetalleTorneoPage() {
               </Link>
             )}
             {puedeGestionarTorneo && (
-              <div className="flex items-center gap-1.5 bg-black/25 p-1 rounded-xl backdrop-blur-xs">
+              <div className="flex items-center gap-1.5 bg-black/25 p-1 rounded-xl backdrop-blur-sm">
                 {torneo.estado === 'borrador' && (
                   <button
                     onClick={() => {
@@ -477,7 +477,8 @@ export default function DetalleTorneoPage() {
               }}
               className="btn-primary text-xs flex items-center gap-1 shadow-sm self-start sm:self-auto"
             >
-              <span className="material-icons text-xs mr-0.5">add</span>+ Agregar fase
+              <span className="material-icons text-xs">add</span>
+              Agregar fase
             </button>
           )}
         </div>
@@ -512,7 +513,7 @@ export default function DetalleTorneoPage() {
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm bg-gray-50 border rounded-xl p-3.5 hover:border-emerald-300 transition"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-xl bg-primary-600 text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-primary-600 text-white flex items-center justify-center text-xs font-black shadow-sm shrink-0">
                     {f.orden}
                   </span>
                   <div>
@@ -566,7 +567,7 @@ export default function DetalleTorneoPage() {
                           type="button"
                           onClick={() => generarPartidasFaseMut.mutate(f.id)}
                           disabled={generarPartidasFaseMut.isPending}
-                          className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-2xs"
+                          className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm"
                           title="Genera automáticamente los cruces y partidas de esta fase de playoffs"
                         >
                           <span>⚡</span>
@@ -644,7 +645,7 @@ export default function DetalleTorneoPage() {
               <button
                 type="button"
                 onClick={imprimirListadoInscritos}
-                className="btn-outline text-xs text-gray-700 border-gray-300 hover:bg-gray-50 flex items-center gap-1 shadow-2xs"
+                className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1"
                 title="Imprimir planilla de inscritos con estado de pago"
               >
                 <span className="material-icons text-sm">print</span>
@@ -681,7 +682,7 @@ export default function DetalleTorneoPage() {
               onClick={() => setFiltroTablaInscritos('todos')}
               className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition ${
                 filtroTablaInscritos === 'todos'
-                  ? 'bg-primary-600 text-white shadow-xs'
+                  ? 'bg-primary-600 text-white shadow-sm'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -692,7 +693,7 @@ export default function DetalleTorneoPage() {
               onClick={() => setFiltroTablaInscritos('pagados')}
               className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition ${
                 filtroTablaInscritos === 'pagados'
-                  ? 'bg-green-600 text-white shadow-xs'
+                  ? 'bg-green-600 text-white shadow-sm'
                   : 'bg-green-50 text-green-800 hover:bg-green-100'
               }`}
             >
@@ -703,7 +704,7 @@ export default function DetalleTorneoPage() {
               onClick={() => setFiltroTablaInscritos('pendientes')}
               className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition ${
                 filtroTablaInscritos === 'pendientes'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-600 text-white shadow-sm'
                   : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
               }`}
             >
@@ -832,7 +833,7 @@ export default function DetalleTorneoPage() {
                               })
                             }
                             disabled={togglePago.isPending}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition shadow-2xs active:scale-95 cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer ${
                               ins.pago_confirmado
                                 ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300'
                                 : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'

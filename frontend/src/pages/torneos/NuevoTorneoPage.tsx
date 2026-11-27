@@ -73,7 +73,7 @@ export default function NuevoTorneoPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Nuevo Torneo</h1>
+      <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm mb-6">Nuevo Torneo</h1>
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow p-6 space-y-5">
 
         {/* 1. Selector de Modalidad del Torneo */}

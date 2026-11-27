@@ -132,13 +132,13 @@ export default function JugadoresPage() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/15 pb-3">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-gray-900 flex items-center gap-2">
-            <span className="material-icons text-primary-600">group</span>
+          <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+            <span className="material-icons text-accent-400">group</span>
             Directorio de Jugadores
           </h1>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-emerald-100/80">
             Registro de billaristas, categorías, promedios históricos y clubes
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function JugadoresPage() {
           {jugadores.length > 0 && (
             <button
               onClick={exportarImprimirDirectorio}
-              className="btn-outline text-xs text-gray-700 border-gray-300 hover:bg-gray-50 flex items-center gap-1 shadow-2xs"
+              className="text-xs px-3.5 py-2 rounded-lg bg-white/95 hover:bg-white text-gray-800 border border-white/60 font-semibold flex items-center gap-1 shadow-sm transition"
               title="Exportar o imprimir directorio de jugadores"
             >
               <span className="material-icons text-sm">print</span>
@@ -160,14 +160,14 @@ export default function JugadoresPage() {
               <button
                 type="button"
                 onClick={() => setMostrarModalImportar(true)}
-                className="btn-outline text-xs bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 flex items-center gap-1.5 shadow-2xs font-semibold"
+                className="text-xs px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 flex items-center gap-1.5 shadow-sm font-semibold transition"
                 title="Cargar jugadores de forma masiva desde una hoja de cálculo Excel o CSV"
               >
                 <span className="material-icons text-sm text-emerald-700">file_upload</span>
                 Importar Excel / CSV
               </button>
 
-              <Link to="/jugadores/nuevo" className="btn-primary text-xs flex items-center gap-1">
+              <Link to="/jugadores/nuevo" className="btn-accent text-xs flex items-center gap-1">
                 <span className="material-icons text-sm">person_add</span>
                 Registrar Jugador
               </Link>
@@ -177,7 +177,7 @@ export default function JugadoresPage() {
       </div>
 
       {/* Barra de Filtros y Modo de Vista */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-gray-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 max-w-sm">
             <input
@@ -211,7 +211,7 @@ export default function JugadoresPage() {
             type="button"
             onClick={() => setVista('tabla')}
             className={`px-3 py-1 text-xs rounded-md font-medium transition flex items-center gap-1 ${
-              vista === 'tabla' ? 'bg-white text-gray-900 shadow-2xs font-semibold' : 'text-gray-500 hover:text-gray-900'
+              vista === 'tabla' ? 'bg-white text-gray-900 shadow-sm font-semibold' : 'text-gray-500 hover:text-gray-900'
             }`}
           >
             <span className="material-icons text-xs">table_rows</span>
@@ -221,7 +221,7 @@ export default function JugadoresPage() {
             type="button"
             onClick={() => setVista('tarjetas')}
             className={`px-3 py-1 text-xs rounded-md font-medium transition flex items-center gap-1 ${
-              vista === 'tarjetas' ? 'bg-white text-gray-900 shadow-2xs font-semibold' : 'text-gray-500 hover:text-gray-900'
+              vista === 'tarjetas' ? 'bg-white text-gray-900 shadow-sm font-semibold' : 'text-gray-500 hover:text-gray-900'
             }`}
           >
             <span className="material-icons text-xs">grid_view</span>
@@ -284,7 +284,7 @@ export default function JugadoresPage() {
                           <img
                             src={j.foto_url}
                             alt={j.nombre_completo}
-                            className="w-7 h-7 rounded-full object-cover border border-primary-400 flex-shrink-0 shadow-2xs"
+                            className="w-7 h-7 rounded-full object-cover border border-primary-400 flex-shrink-0 shadow-sm"
                           />
                         ) : (
                           <div className="w-7 h-7 rounded-full bg-primary-100 text-primary-800 flex items-center justify-center font-bold text-[10px] border border-primary-200 flex-shrink-0">
@@ -364,7 +364,7 @@ export default function JugadoresPage() {
                   <img
                     src={j.foto_url}
                     alt={j.nombre_completo}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-primary-500 shadow-xs flex-shrink-0"
+                    className="w-12 h-12 rounded-full object-cover border-2 border-primary-500 shadow-sm flex-shrink-0"
                   />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-primary-50 text-primary-700 flex items-center justify-center font-bold text-lg border border-primary-200 flex-shrink-0">

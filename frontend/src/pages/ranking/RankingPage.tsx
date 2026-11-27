@@ -46,21 +46,21 @@ export default function RankingPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-gray-900">
-            <span className="material-icons text-primary-600 align-middle mr-2">leaderboard</span>
+          <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+            <span className="material-icons text-accent-400">leaderboard</span>
             Ranking y Clasificación Oficial (Norma UMB/Fecolbi)
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-emerald-100/80 mt-0.5">
             Criterios de desempate: 1° Puntos → 2° Prom. General → 3° Prom. Particular → 4° Mayor Serie → 5° Carambolas
           </p>
-          <Link to={`/torneos/${torneoId}`} className="text-sm text-primary-600 hover:underline">← Volver al torneo</Link>
+          <Link to={`/torneos/${torneoId}`} className="text-sm text-amber-300 hover:text-amber-200 hover:underline font-medium">← Volver al torneo</Link>
         </div>
         {hasRole('admin') && (
           <div className="flex gap-2">
-            <button className="btn-secondary text-xs" onClick={handleExportCSV} disabled={!ranking.length}>
+            <button className="btn-accent text-xs" onClick={handleExportCSV} disabled={!ranking.length}>
               <span className="material-icons text-sm align-middle mr-1">table_chart</span>Excel
             </button>
-            <button className="btn-primary text-xs" onClick={() => exportarPDF('Ranking del Torneo')} disabled={!ranking.length}>
+            <button className="btn-primary text-xs border border-white/20" onClick={() => exportarPDF('Ranking del Torneo')} disabled={!ranking.length}>
               <span className="material-icons text-sm align-middle mr-1">picture_as_pdf</span>PDF
             </button>
           </div>

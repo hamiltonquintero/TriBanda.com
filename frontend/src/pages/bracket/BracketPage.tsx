@@ -150,11 +150,11 @@ export default function BracketPage() {
       {/* Header */}
       <div className="no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-gray-900 flex items-center gap-2">
-            <span className="material-icons text-primary-600">account_tree</span>
+          <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+            <span className="material-icons text-accent-400">account_tree</span>
             Cuadro de Eliminación Directa
           </h1>
-          <Link to={`/torneos/${torneoId}`} className="text-sm text-primary-600 hover:underline">
+          <Link to={`/torneos/${torneoId}`} className="text-sm text-amber-300 hover:text-amber-200 hover:underline font-medium">
             ← Volver al torneo
           </Link>
         </div>
@@ -210,7 +210,7 @@ export default function BracketPage() {
       </div>
 
       {/* Banner de Guía Asistida en Bracket */}
-      <div className="no-print bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div className="no-print bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3">
           <span className="w-9 h-9 rounded-xl bg-amber-500 text-black font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
             4
@@ -512,7 +512,7 @@ export default function BracketPage() {
 
           {/* Regenerar */}
           {hasRole('admin') && (
-            <div className="no-print pt-4 border-t border-gray-200 flex items-center justify-between">
+            <div className="no-print pt-4 border-t border-white/15 flex items-center justify-between">
               <button
                 onClick={() => {
                   if (
@@ -524,7 +524,7 @@ export default function BracketPage() {
                   }
                 }}
                 disabled={generar.isPending}
-                className="text-xs text-gray-500 hover:text-red-600 transition flex items-center gap-1"
+                className="text-xs text-emerald-200 hover:text-amber-300 transition flex items-center gap-1 font-medium"
               >
                 <span className="material-icons text-xs">refresh</span>
                 Regenerar cuadro de llaves

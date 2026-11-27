@@ -83,8 +83,8 @@ export default function NuevaPartidaPage() {
   return (
     <div className="max-w-lg mx-auto">
       <div className="mb-6">
-        <Link to={`/torneos/${torneoId}/partidas`} className="text-sm text-primary-600 hover:underline">← Volver a partidas</Link>
-        <h1 className="text-2xl font-bold mt-1">Nueva partida</h1>
+        <Link to={`/torneos/${torneoId}/partidas`} className="text-sm text-amber-300 hover:text-amber-200 hover:underline font-medium">← Volver a partidas</Link>
+        <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm mt-1">Nueva partida</h1>
       </div>
 
       <form onSubmit={handleSubmit((d) => crear.mutate(d))} className="bg-white rounded-xl shadow p-6 space-y-4">

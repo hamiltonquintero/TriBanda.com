@@ -56,8 +56,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-heading font-bold text-gray-900">
-        <span className="material-icons text-primary-600 align-middle mr-2">dashboard</span>
+      <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm flex items-center gap-2">
+        <span className="material-icons text-accent-400">dashboard</span>
         Panel de Control Principal
       </h1>
 
@@ -100,7 +100,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <Link
                     to={`/partidas/${partida.id}/planilla`}
-                    className="btn-outline text-xs px-2.5 py-1.5 border-gray-300 text-gray-700"
+                    className="btn-secondary text-xs px-3 py-1.5"
                   >
                     Ver Planilla
                   </Link>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {isLoading ? <p className="text-gray-500">Cargando resumen...</p> : (
+      {isLoading ? <p className="text-white/80">Cargando resumen...</p> : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="card-flat"><p className="text-sm text-gray-500">Torneos Activos</p><p className="text-3xl font-extrabold text-primary-600">{activos}</p></div>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                     </button>
                     <button
                       onClick={() => setConfirmReset(false)}
-                      className="btn-outline text-gray-700 border-gray-300"
+                      className="btn-secondary"
                     >
                       Cancelar
                     </button>

@@ -110,18 +110,18 @@ export default function AsignarJugadoresPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <div className="flex items-center justify-between border-b pb-3">
+      <div className="flex items-center justify-between border-b border-white/15 pb-3">
         <div>
           <Link
             to={`/torneos/${torneoId}/fases/${faseId}/grupos`}
-            className="text-xs text-primary-600 hover:underline"
+            className="text-xs text-amber-300 hover:text-amber-200 hover:underline font-medium"
           >
             ← Volver a grupos
           </Link>
-          <h1 className="text-xl font-bold font-heading text-gray-900 mt-0.5">
+          <h1 className="text-xl font-bold font-heading text-white drop-shadow-sm mt-0.5">
             Asignar Jugadores — Grupo {grupo?.numero} {grupo?.letra ? `(${grupo.letra})` : ''}
           </h1>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-emerald-100/80">
             Reglamento Billar: Selecciona entre 2 y 6 jugadores (recomendado: 3 para triangular).
           </p>
         </div>

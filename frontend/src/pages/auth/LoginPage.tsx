@@ -38,7 +38,7 @@ export default function LoginPage() {
         <div className="text-center mb-6">
           <h1 className="text-4xl font-heading font-extrabold text-billar-green tracking-tight">TRIBANDA</h1>
           <p className="text-sm text-accent-600 font-semibold mt-0.5">Gestiona · Juega · Compite</p>
-          <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full font-medium shadow-2xs">
+          <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full font-medium shadow-sm">
             <span>💻</span> Desarrollado por <strong className="font-bold text-emerald-800">Hamilton Quintero</strong>
           </div>
         </div>

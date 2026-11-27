@@ -64,11 +64,11 @@ export default function NuevaFasePage() {
     }
   }
 
-  if (loadingTorneo || !torneo) return <p className="text-gray-500">Cargando...</p>;
+  if (loadingTorneo || !torneo) return <p className="text-white/80">Cargando...</p>;
 
   return (
     <div className="max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Nueva fase</h1>
+      <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm mb-6">Nueva fase</h1>
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow p-6 space-y-4">
 
         <div>

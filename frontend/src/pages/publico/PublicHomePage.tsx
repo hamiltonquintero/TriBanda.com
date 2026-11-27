@@ -14,7 +14,7 @@ export default function PublicHomePage() {
   const finalizados = torneos.filter((t) => t.estado === 'finalizado');
 
   return (
-    <div className="min-h-screen bg-billar">
+    <div className="min-h-screen flex flex-col bg-billar">
       {/* Header público */}
       <header className="bg-black/50 backdrop-blur-sm border-b border-white/10 py-4">
         <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
@@ -30,7 +30,7 @@ export default function PublicHomePage() {
       </header>
 
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {isLoading && <p className="text-white/60 text-center py-12">Cargando torneos...</p>}
 
         {/* Torneos activos — destacados */}

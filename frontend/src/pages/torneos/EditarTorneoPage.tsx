@@ -104,11 +104,11 @@ export default function EditarTorneoPage() {
     }
   }
 
-  if (isLoading || !torneo) return <p className="text-gray-500">Cargando torneo...</p>;
+  if (isLoading || !torneo) return <p className="text-white/80">Cargando torneo...</p>;
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Editar torneo</h1>
+      <h1 className="text-2xl font-heading font-bold text-white drop-shadow-sm mb-6">Editar torneo</h1>
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow p-6 space-y-5">
 
         {/* Selector de Modalidad */}
