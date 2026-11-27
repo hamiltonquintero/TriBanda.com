@@ -127,10 +127,19 @@ export default function DashboardPage() {
 
       {isLoading ? <p className="text-white/80">Cargando resumen...</p> : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="card-flat"><p className="text-sm text-gray-500">Torneos Activos</p><p className="text-3xl font-extrabold text-primary-600">{activos}</p></div>
-            <div className="card-flat"><p className="text-sm text-gray-500">En Borrador</p><p className="text-3xl font-extrabold text-accent-600">{borrador}</p></div>
-            <div className="card-flat"><p className="text-sm text-gray-500">Finalizados</p><p className="text-3xl font-extrabold text-gray-600">{finalizados}</p></div>
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div className="card-flat p-3 sm:p-5 text-center sm:text-left border-t-4 border-primary-600">
+              <p className="text-[11px] sm:text-sm text-gray-500 font-medium leading-tight">Torneos Activos</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-primary-600 tabular-nums mt-1">{activos}</p>
+            </div>
+            <div className="card-flat p-3 sm:p-5 text-center sm:text-left border-t-4 border-accent-400">
+              <p className="text-[11px] sm:text-sm text-gray-500 font-medium leading-tight">En Borrador</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-accent-600 tabular-nums mt-1">{borrador}</p>
+            </div>
+            <div className="card-flat p-3 sm:p-5 text-center sm:text-left border-t-4 border-gray-400">
+              <p className="text-[11px] sm:text-sm text-gray-500 font-medium leading-tight">Finalizados</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-gray-600 tabular-nums mt-1">{finalizados}</p>
+            </div>
           </div>
 
           <div className="card-flat">

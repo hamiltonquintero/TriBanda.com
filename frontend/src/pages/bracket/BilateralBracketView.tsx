@@ -308,8 +308,8 @@ export default function BilateralBracketView({
     <div className="space-y-4">
       {/* Controles de Zoom y Ajuste */}
       <div className="no-print flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
-        <div className="flex items-center gap-2 text-gray-500">
-          <span className="material-icons text-sm text-amber-500">tv</span>
+        <div className="flex items-center gap-2 text-emerald-100/90">
+          <span className="material-icons text-sm text-amber-400">tv</span>
           <span className="font-medium">Formato Bilateral Oficial (Playoffs TV)</span>
         </div>
         <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1 shadow-sm">
@@ -335,6 +335,12 @@ export default function BilateralBracketView({
             100%
           </button>
         </div>
+      </div>
+
+      {/* Indicador de desplazamiento en móvil */}
+      <div className="no-print md:hidden flex items-center justify-center gap-1.5 text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40 rounded-xl px-3 py-2">
+        <span>↔️</span>
+        <span>Desliza horizontalmente o usa - / + para explorar el cuadro</span>
       </div>
 
       {/* Contenedor con Scroll y Zoom */}

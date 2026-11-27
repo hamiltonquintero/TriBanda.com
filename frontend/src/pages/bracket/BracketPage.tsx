@@ -161,7 +161,7 @@ export default function BracketPage() {
 
         {/* Barra de acciones: Vista + Imprimir + Descargar PNG */}
         {data && data.rondas.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">
               <button
                 onClick={() => setViewMode('bilateral')}
@@ -319,7 +319,7 @@ export default function BracketPage() {
       )}
 
       {/* Bracket visual */}
-      {isLoading && <p className="text-gray-500">Cargando bracket...</p>}
+      {isLoading && <p className="text-white/80">Cargando bracket...</p>}
 
       {!isLoading && data && data.rondas.length > 0 && (
         <div className="space-y-6 bracket-print-area">
@@ -333,7 +333,12 @@ export default function BracketPage() {
             />
           ) : (
             /* MODO 2: VISTA CLÁSICA HORIZONTAL */
-            <div className="bracket-scroll-container overflow-x-auto pb-6 rounded-2xl bg-white border border-gray-200 shadow-inner">
+            <div>
+              <div className="no-print md:hidden flex items-center justify-center gap-1.5 text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40 rounded-xl px-3 py-2 mb-2">
+                <span>↔️</span>
+                <span>Desliza horizontalmente para ver todas las rondas</span>
+              </div>
+              <div className="bracket-scroll-container overflow-x-auto pb-6 rounded-2xl bg-white border border-gray-200 shadow-inner">
               <div ref={bracketExportRef} className="bracket-export-surface min-w-max mx-auto p-6 bg-white space-y-6">
                 {/* Membrete Superior Oficial */}
                 <BracketHeaderMembrete
@@ -506,6 +511,7 @@ export default function BracketPage() {
 
                 {/* Pie de Patrocinadores Oficiales */}
                 <BracketFooterPatrocinadores torneo={torneo} />
+              </div>
               </div>
             </div>
           )}

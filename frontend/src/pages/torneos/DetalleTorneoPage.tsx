@@ -537,7 +537,7 @@ export default function DetalleTorneoPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end pt-2 sm:pt-0 border-t border-gray-200/80 sm:border-0">
                   {f.tipo === 'grupos' || f.tipo === 'clasificatorio' ? (
                     <>
                       {puedeGestionarTorneo && (
